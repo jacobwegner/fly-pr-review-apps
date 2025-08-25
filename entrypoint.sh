@@ -7,10 +7,13 @@ if [ -n "$INPUT_PATH" ]; then
   cd "$INPUT_PATH" || exit
 fi
 
-PR_NUMBER=$(jq -r .number /github/workflow/event.json)
+# Use PR_NUMBER from environment if set, otherwise get from JSON
 if [ -z "$PR_NUMBER" ]; then
-  echo "This action only supports pull_request actions."
-  exit 1
+  PR_NUMBER=$(jq -r .number /github/workflow/event.json)
+  if [ -z "$PR_NUMBER" ] || [ "$PR_NUMBER" = "null" ]; then
+    echo "This action only supports pull_request actions."
+    exit 1
+  fi
 fi
 
 GITHUB_REPOSITORY_NAME=${GITHUB_REPOSITORY#$GITHUB_REPOSITORY_OWNER/}
